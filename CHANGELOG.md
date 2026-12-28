@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.0.0]
+
+### New Features
+
+- [`12de894`](https://github.com/nimuo/nimuo/commit/12de894c50c73753a6e5280c692d83dcb6cff071) Set spacing, border widths and colors per side and round corners individually. Apply layered and inset shadows, blur, glow, transforms and z-index. Expand Flex and Grid layouts with aspect ratios and grid spans. Preload reusable images with `Image::open` and `Image::from_bytes`.
+
+### Breaking Changes
+
+- [`12de894`](https://github.com/nimuo/nimuo/commit/12de894c50c73753a6e5280c692d83dcb6cff071) Remove the six element `*Data` types and `RenderFonts` from the crate root. Use `View`, `Text`, `RichText`, `ImageElement`, `Svg`, or `Canvas` for element type annotations and `RenderOptions::font` or `RenderOptions::fonts` to configure fonts.
+
 ## [0.5.0]
 
 ### New Features
