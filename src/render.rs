@@ -1,5 +1,8 @@
 use skia_safe::{
-    BlurStyle, Canvas, ClipOp, FilterMode, MaskFilter, Paint, PictureRecorder, RRect, Rect, Size,
+    BlendMode, Blender, BlurStyle, Canvas, ClipOp, FilterMode, MaskFilter, Paint, PictureRecorder,
+    RRect, Rect, Size, TileMode,
+    canvas::{SaveLayerFlags, SaveLayerRec},
+    image_filters,
 };
 use taffy::{Display, NodeId, TaffyTree, TraversePartialTree};
 
@@ -27,7 +30,7 @@ pub(super) fn paint_node(
     let count = canvas.save();
     canvas.translate((layout.location.x, layout.location.y));
     if paint.opacity < 1.0 {
-        canvas.save_layer_alpha_f(None, paint.opacity);
+        save_opacity_layer(canvas, paint);
     }
     let bounds = Rect::from_wh(layout.size.width, layout.size.height);
     if !bounds.is_empty() {
@@ -71,6 +74,23 @@ pub(super) fn paint_node(
     result
 }
 
+fn save_opacity_layer(canvas: &Canvas, style: &PaintStyle) {
+    let opacity = style.opacity;
+    if style.backdrop_blur > 0.0
+        && let Some(blender) = Blender::arithmetic(0., opacity, 1. - opacity, 0., true)
+    {
+        let mut paint = Paint::default();
+        paint.set_blender(blender);
+        canvas.save_layer(
+            &SaveLayerRec::default()
+                .paint(&paint)
+                .flags(SaveLayerFlags::INIT_WITH_PREVIOUS),
+        );
+    } else {
+        canvas.save_layer_alpha_f(None, opacity);
+    }
+}
+
 fn rounded(rect: Rect, radius: f32) -> RRect {
     let radius = radius.max(0.0);
     RRect::new_rect_xy(rect, radius, radius)
@@ -78,6 +98,22 @@ fn rounded(rect: Rect, radius: f32) -> RRect {
 
 fn paint_box(canvas: &Canvas, bounds: Rect, style: &PaintStyle, border: f32) {
     let outer = rounded(bounds, style.radius);
+    let sigma = style.backdrop_blur;
+    if sigma > 0.0
+        && let Some(filter) = image_filters::blur((sigma, sigma), TileMode::Clamp, None, None)
+    {
+        let count = canvas.save();
+        canvas.clip_rrect(outer, None, true);
+        let mut paint = Paint::default();
+        paint.set_blend_mode(BlendMode::Src);
+        canvas.save_layer(
+            &SaveLayerRec::default()
+                .paint(&paint)
+                .backdrop(&filter)
+                .backdrop_tile_mode(TileMode::Clamp),
+        );
+        canvas.restore_to_count(count);
+    }
     let mut paint = Paint::default();
     paint.set_anti_alias(true);
     if let Some(shadow) = style.shadow {

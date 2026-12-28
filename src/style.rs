@@ -56,6 +56,7 @@ pub(crate) struct PaintStyle {
     pub(crate) background: Option<Color>,
     pub(crate) border_color: Color,
     pub(crate) radius: f32,
+    pub(crate) backdrop_blur: f32,
     pub(crate) opacity: f32,
     pub(crate) clip: bool,
     pub(crate) shadow: Option<Shadow>,
@@ -67,6 +68,7 @@ impl Default for PaintStyle {
             background: None,
             border_color: Color::BLACK,
             radius: 0.,
+            backdrop_blur: 0.,
             opacity: 1.,
             clip: false,
             shadow: None,
@@ -315,6 +317,12 @@ impl<T> Element<T> {
 
     pub fn rounded<R: Into<Radius>>(mut self, value: R) -> Self {
         self.paint.radius = value.into().pixels();
+        self
+    }
+
+    pub fn backdrop_blur<V: Into<f64>>(mut self, value: V) -> Self {
+        let value = value.into() as f32;
+        self.paint.backdrop_blur = if value.is_finite() { value.max(0.) } else { 0. };
         self
     }
 
