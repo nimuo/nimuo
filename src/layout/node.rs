@@ -2,7 +2,7 @@ use skia_safe::textlayout::Paragraph;
 use taffy::{NodeId, TaffyTree};
 
 use super::{Media, media, svg, text};
-use crate::{AnyElement, ElementKind, Fonts, ObjectFit, PaintStyle, Result};
+use crate::{AnyElement, CanvasData, ElementKind, Fonts, ObjectFit, PaintStyle, Result};
 
 pub(crate) struct NodeContext {
     pub paint: PaintStyle,
@@ -12,6 +12,7 @@ pub(crate) struct NodeContext {
 pub(crate) enum Content {
     View,
     Text(Paragraph),
+    Canvas(CanvasData),
     Media(Media, ObjectFit),
 }
 
@@ -42,6 +43,8 @@ pub(super) fn insert(
             return Ok(node);
         }
         ElementKind::Text(data) => Content::Text(text::paragraph(fonts, data)?),
+        ElementKind::RichText(data) => Content::Text(text::rich_paragraph(fonts, data)?),
+        ElementKind::Canvas(data) => Content::Canvas(data),
         ElementKind::Image(data) => {
             Content::Media(Media::Image(media::decode(data.source)?), data.object_fit)
         }

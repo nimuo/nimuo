@@ -1,4 +1,6 @@
-use skia_safe::{BlurStyle, Canvas, ClipOp, FilterMode, MaskFilter, Paint, RRect, Rect, Size};
+use skia_safe::{
+    BlurStyle, Canvas, ClipOp, FilterMode, MaskFilter, Paint, PictureRecorder, RRect, Rect, Size,
+};
 use taffy::{Display, NodeId, TaffyTree, TraversePartialTree};
 
 use crate::{
@@ -41,15 +43,22 @@ pub(super) fn paint_node(
             layout.border.left + layout.padding.left,
             layout.border.top + layout.padding.top,
         ));
+        if matches!(content, Content::Media(..) | Content::Canvas(_)) {
+            canvas.clip_rrect(rounded(rect, paint.radius - layout.border.left), None, true);
+        }
         match content {
             Content::Text(paragraph) => {
                 paragraph.layout(rect.width());
                 paragraph.paint(canvas, (0.0, 0.0));
             }
-            Content::Media(media, fit) => {
-                canvas.clip_rrect(rounded(rect, paint.radius - layout.border.left), None, true);
-                paint_media(canvas, media, *fit, rect);
+            Content::Canvas(data) => {
+                let mut recorder = PictureRecorder::new();
+                (data.draw)(recorder.begin_recording(rect, false), rect);
+                if let Some(picture) = recorder.finish_recording_as_picture(None) {
+                    canvas.draw_picture(picture, None, None);
+                }
             }
+            Content::Media(media, fit) => paint_media(canvas, media, *fit, rect),
             Content::View => {}
         }
         canvas.restore_to_count(saved);

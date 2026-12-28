@@ -1,5 +1,11 @@
+mod canvas;
+pub use canvas::{Canvas, CanvasData, canvas};
+
 mod image;
 pub use image::{ImageData, ImageElement, ImageSource, image};
+
+mod rich_text;
+pub use rich_text::{RichText, RichTextData, Span, rich_text, span};
 
 mod svg;
 pub use svg::{Svg, SvgData, SvgSource, svg};
@@ -52,6 +58,8 @@ impl IntoElement for AnyElement {
 pub(crate) enum ElementKind {
     View(ViewData),
     Text(TextData),
+    RichText(RichTextData),
+    Canvas(CanvasData),
     Image(ImageData),
     Svg(SvgData),
 }

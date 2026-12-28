@@ -3,8 +3,8 @@ use crate::{Color, FontSize, FontWeight, TextAlign, Typography};
 
 pub type Text = Element<TextData>;
 
-pub struct TextData {
-    pub(crate) content: String,
+pub struct TextData<T = String> {
+    pub(crate) value: T,
     pub(crate) typography: Typography,
 }
 
@@ -14,7 +14,7 @@ impl IntoElement for Text {
     }
 }
 
-impl Text {
+impl<T> Element<TextData<T>> {
     pub fn font_size<S: Into<FontSize>>(mut self, value: S) -> Self {
         self.content.typography.font_size = value.into().pixels();
         self
@@ -68,7 +68,7 @@ impl IntoElement for &str {
 
 pub fn text<S: Into<String>>(content: S) -> Text {
     Element::new(TextData {
-        content: content.into(),
+        value: content.into(),
         typography: Typography::default(),
     })
 }
