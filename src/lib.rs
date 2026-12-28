@@ -1,3 +1,5 @@
+pub use skia_safe as skia;
+
 mod color;
 pub use color::{Color, rgb, rgba};
 
