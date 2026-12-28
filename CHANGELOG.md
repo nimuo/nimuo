@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.5.0]
+
+### New Features
+
+- [`6a7b890`](https://github.com/nimuo/nimuo/commit/6a7b890e42efeb2f1b5cb0d2cc92115fe419272a) Compose elements with `map`, `when`, and `when_some`, control text overflow with `max_lines` and `ellipsis`, and add gradient backgrounds with `bg_linear` and `bg_radial`.
+
 ## [0.4.0]
 
 ### New Features
