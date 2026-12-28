@@ -1,0 +1,14 @@
+[package]
+name = "nimuo"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.90"
+license = "MIT"
+description = "A Rust UI library for layout and rendering with Taffy and Skia"
+
+[dependencies]
+miette = { version = "7.6.0" }
+thiserror = { version = "2.0.27" }
+roxmltree = { version = "0.21", default-features = false, features = ["std"] }
+taffy = { version = "0.17", default-features = false, features = ["std", "taffy_tree", "flexbox"] }
+skia_safe = { package = "nimuo-skia-safe", version = "0.158.2", features = ["textlayout", "svg"] }
