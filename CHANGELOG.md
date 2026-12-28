@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.4.0]
+
+### New Features
+
+- [`5f41370`](https://github.com/nimuo/nimuo/commit/5f41370719b7b99a091bea3ec32a7645cbf9830c) Add `backdrop_blur()` to blur the area behind an element while keeping its content sharp.
+
 ## [0.3.0]
 
 ### New Features
