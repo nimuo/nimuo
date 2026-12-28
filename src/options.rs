@@ -1,4 +1,4 @@
-use crate::{Auto, Fonts, FontsBuilder};
+use crate::{Auto, Fonts, FontsBuilder, Result};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum AutoSize {
@@ -96,5 +96,13 @@ impl RenderOptions {
     pub fn fonts(mut self, fonts: &Fonts) -> Self {
         self.fonts = RenderFonts::Prepared(fonts.clone());
         self
+    }
+
+    pub(super) fn into_fonts(self) -> Result<Fonts> {
+        match self.fonts {
+            RenderFonts::Prepared(fonts) => Ok(fonts),
+            RenderFonts::OneShot(builder) if self.system_fonts => builder.build(),
+            RenderFonts::OneShot(builder) => builder.system_fonts(false).build(),
+        }
     }
 }

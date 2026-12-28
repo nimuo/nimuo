@@ -1,9 +1,9 @@
 use std::fs;
 
-use skia_safe::{Data, Image, Size as SkSize, svg::Dom};
+use skia_safe::{Image, Size as SkSize, svg::Dom};
 use taffy::{AvailableSpace, Size};
 
-use crate::{ImageError, ImageSource, Result};
+use crate::{ImageSource, Result};
 
 pub(crate) enum Media {
     Image(Image),
@@ -56,5 +56,5 @@ pub(super) fn decode(source: ImageSource) -> Result<Image> {
         ImageSource::Path(path) => fs::read(path)?,
         ImageSource::Decoded(image) => return Ok(image.0),
     };
-    Ok(Image::from_encoded(Data::new_with_owner(bytes)).ok_or(ImageError::Decode)?)
+    crate::Image::from_encoded(bytes)
 }

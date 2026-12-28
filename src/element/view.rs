@@ -1,7 +1,7 @@
-use taffy::{Size, style::AlignmentSafety};
+use taffy::{Size, style::AlignmentSafety, style_helpers::evenly_sized_tracks};
 
 use super::{AnyElement, Element, ElementKind, IntoElement};
-use crate::{AlignItems, Display, FlexDirection, FlexWrap, JustifyContent, Length};
+use crate::{AlignContent, AlignItems, Display, FlexDirection, FlexWrap, JustifyContent, Length};
 
 pub type View = Element<ViewData>;
 
@@ -56,6 +56,26 @@ impl View {
         self
     }
 
+    pub fn grid_cols(mut self, count: u16) -> Self {
+        self.layout.display = Display::Grid;
+        self.layout.grid_template_columns = if count == 0 {
+            Vec::new()
+        } else {
+            evenly_sized_tracks(count)
+        };
+        self
+    }
+
+    pub fn grid_rows(mut self, count: u16) -> Self {
+        self.layout.display = Display::Grid;
+        self.layout.grid_template_rows = if count == 0 {
+            Vec::new()
+        } else {
+            evenly_sized_tracks(count)
+        };
+        self
+    }
+
     pub fn flex_direction(mut self, value: FlexDirection) -> Self {
         self.layout.flex_direction = value;
         self
@@ -68,6 +88,14 @@ impl View {
 
     pub fn align_items(mut self, value: AlignItems) -> Self {
         self.layout.align_items = taffy::style::AlignItems {
+            keyword: value,
+            safety: AlignmentSafety::Default,
+        };
+        self
+    }
+
+    pub fn align_content(mut self, value: AlignContent) -> Self {
+        self.layout.align_content = taffy::style::AlignContent {
             keyword: value,
             safety: AlignmentSafety::Default,
         };

@@ -10,5 +10,5 @@ description = "A Rust UI library for layout and rendering with Taffy and Skia"
 miette = { version = "7.6.0" }
 thiserror = { version = "2.0.27" }
 roxmltree = { version = "0.21", default-features = false, features = ["std"] }
-taffy = { version = "0.17", default-features = false, features = ["std", "taffy_tree", "flexbox"] }
+taffy = { version = "0.17", default-features = false, features = ["std", "taffy_tree", "flexbox", "grid"] }
 skia_safe = { package = "nimuo-skia-safe", version = "0.158.2", features = ["textlayout", "svg"] }

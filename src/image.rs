@@ -8,6 +8,19 @@ use crate::{ImageError, Result};
 pub struct Image(pub(crate) skia_safe::Image);
 
 impl Image {
+    pub fn open<P: AsRef<Path>>(path: P) -> Result<Self> {
+        Self::from_bytes(fs::read(path)?)
+    }
+
+    pub fn from_bytes<B: Into<Vec<u8>>>(bytes: B) -> Result<Self> {
+        let image = Self::from_encoded(bytes.into())?;
+        Ok(Self(
+            image
+                .make_raster_image(None, CachingHint::Disallow)
+                .ok_or(ImageError::Decode)?,
+        ))
+    }
+
     pub fn width(&self) -> u32 {
         self.0.width() as u32
     }
@@ -40,6 +53,13 @@ impl Image {
             return Err(ImageError::PixelRead.into());
         }
         Ok(pixels)
+    }
+
+    pub(crate) fn from_encoded(bytes: Vec<u8>) -> Result<skia_safe::Image> {
+        Ok(
+            skia_safe::Image::from_encoded(Data::new_with_owner(bytes))
+                .ok_or(ImageError::Decode)?,
+        )
     }
 
     fn png_data(&self) -> Result<Data> {

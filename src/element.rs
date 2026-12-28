@@ -1,20 +1,26 @@
 mod canvas;
-pub use canvas::{Canvas, CanvasData, canvas};
+pub(super) use canvas::CanvasData;
+pub use canvas::{Canvas, canvas};
 
 mod image;
-pub use image::{ImageData, ImageElement, ImageSource, image};
+use image::ImageData;
+pub use image::{ImageElement, ImageSource, image};
 
 mod rich_text;
-pub use rich_text::{RichText, RichTextData, Span, rich_text, span};
+pub(super) use rich_text::RichTextData;
+pub use rich_text::{RichText, Span, rich_text, span};
 
 mod svg;
-pub use svg::{Svg, SvgData, SvgSource, svg};
+use svg::SvgData;
+pub use svg::{Svg, SvgSource, svg};
 
 mod text;
-pub use text::{Text, TextData, text};
+pub(super) use text::TextData;
+pub use text::{Text, text};
 
 mod view;
-pub use view::{View, ViewData, view};
+use view::ViewData;
+pub use view::{View, view};
 
 use crate::PaintStyle;
 use taffy::Style;
