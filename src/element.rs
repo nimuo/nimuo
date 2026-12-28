@@ -26,6 +26,21 @@ pub struct Element<T> {
 }
 
 impl<T> Element<T> {
+    pub fn map<F: FnOnce(Self) -> Self>(self, f: F) -> Self {
+        f(self)
+    }
+
+    pub fn when<F: FnOnce(Self) -> Self>(self, condition: bool, f: F) -> Self {
+        if condition { f(self) } else { self }
+    }
+
+    pub fn when_some<V, F: FnOnce(Self, V) -> Self>(self, value: Option<V>, f: F) -> Self {
+        match value {
+            Some(value) => f(self, value),
+            None => self,
+        }
+    }
+
     fn new(content: T) -> Self {
         Self {
             layout: Style::default(),

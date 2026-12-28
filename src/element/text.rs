@@ -48,6 +48,16 @@ impl<T> Element<TextData<T>> {
         self
     }
 
+    pub fn max_lines(mut self, value: usize) -> Self {
+        self.content.typography.max_lines = (value > 0).then_some(value);
+        self
+    }
+
+    pub fn ellipsis(mut self, value: bool) -> Self {
+        self.content.typography.ellipsis = value;
+        self
+    }
+
     pub fn text_align(mut self, value: TextAlign) -> Self {
         self.content.typography.align = value;
         self

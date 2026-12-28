@@ -1,4 +1,3 @@
-use skia_safe::textlayout::Paragraph;
 use taffy::{NodeId, TaffyTree};
 
 use super::{Media, media, svg, text};
@@ -11,7 +10,7 @@ pub(crate) struct NodeContext {
 
 pub(crate) enum Content {
     View,
-    Text(Paragraph),
+    Text(text::TextLayout),
     Canvas(CanvasData),
     Media(Media, ObjectFit),
 }

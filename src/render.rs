@@ -1,3 +1,5 @@
+mod background;
+
 use skia_safe::{
     BlendMode, Blender, BlurStyle, Canvas, ClipOp, FilterMode, MaskFilter, Paint, PictureRecorder,
     RRect, Rect, Size, TileMode,
@@ -51,8 +53,7 @@ pub(super) fn paint_node(
         }
         match content {
             Content::Text(paragraph) => {
-                paragraph.layout(rect.width());
-                paragraph.paint(canvas, (0.0, 0.0));
+                paragraph.layout(rect.width()).paint(canvas, (0.0, 0.0));
             }
             Content::Canvas(data) => {
                 let mut recorder = PictureRecorder::new();
@@ -132,8 +133,8 @@ fn paint_box(canvas: &Canvas, bounds: Rect, style: &PaintStyle, border: f32) {
             canvas.restore_to_count(saved);
         }
     }
-    if let Some(color) = style.background {
-        canvas.draw_rrect(outer, paint.set_color(color.to_skia()));
+    if let Some(background) = &style.background {
+        background::draw(canvas, outer, bounds, background);
     }
     if border > 0.0 {
         paint.set_color(style.border_color.to_skia());

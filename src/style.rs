@@ -1,3 +1,6 @@
+mod background;
+pub(crate) use background::Background;
+
 use crate::{Color, Element};
 pub use taffy::style::{
     AlignContentKeyword as JustifyContent, AlignItemsKeyword as AlignItems, Display, FlexDirection,
@@ -53,7 +56,7 @@ pub struct Shadow {
 }
 
 pub(crate) struct PaintStyle {
-    pub(crate) background: Option<Color>,
+    pub(crate) background: Option<Background>,
     pub(crate) border_color: Color,
     pub(crate) radius: f32,
     pub(crate) backdrop_blur: f32,
@@ -172,6 +175,8 @@ pub(crate) struct Typography {
     pub(crate) color: Color,
     pub(crate) font_families: Vec<String>,
     pub(crate) line_height: Option<f32>,
+    pub(crate) max_lines: Option<usize>,
+    pub(crate) ellipsis: bool,
     pub(crate) align: TextAlign,
 }
 
@@ -183,6 +188,8 @@ impl Default for Typography {
             color: Color::BLACK,
             font_families: Vec::new(),
             line_height: None,
+            max_lines: None,
+            ellipsis: false,
             align: TextAlign::Start,
         }
     }
@@ -297,11 +304,6 @@ impl<T> Element<T> {
 
     pub fn bottom<V: Into<LengthAuto>>(mut self, value: V) -> Self {
         self.layout.inset.bottom = value.into().0;
-        self
-    }
-
-    pub fn bg(mut self, value: Color) -> Self {
-        self.paint.background = Some(value);
         self
     }
 
