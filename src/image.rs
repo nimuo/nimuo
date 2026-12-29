@@ -30,11 +30,35 @@ impl Image {
     }
 
     pub fn to_png(&self) -> Result<Vec<u8>> {
-        Ok(self.png_data()?.as_bytes().to_vec())
+        let color_space = self.0.color_space();
+        if color_space.as_ref().is_some_and(|space| !space.is_srgb()) {
+            return Ok(self
+                .0
+                .encode(None, EncodedImageFormat::PNG, None)
+                .ok_or(ImageError::PngEncode)?
+                .as_bytes()
+                .to_vec());
+        }
+
+        let pixels = self.to_rgba()?;
+        let mut bytes = Vec::new();
+        let mut encoder = png::Encoder::new(&mut bytes, self.width(), self.height());
+        encoder.set_color(png::ColorType::Rgba);
+        encoder.set_depth(png::BitDepth::Eight);
+        encoder.set_compression(png::Compression::Fast);
+        if color_space.is_some() {
+            encoder.set_source_srgb(png::SrgbRenderingIntent::Perceptual);
+        }
+
+        let encode_error = |_| ImageError::PngEncode;
+        let mut writer = encoder.write_header().map_err(encode_error)?;
+        writer.write_image_data(&pixels).map_err(encode_error)?;
+        writer.finish().map_err(encode_error)?;
+        Ok(bytes)
     }
 
     pub fn save_png<P: AsRef<Path>>(&self, path: P) -> Result<()> {
-        Ok(fs::write(path, self.png_data()?.as_bytes())?)
+        Ok(fs::write(path, self.to_png()?)?)
     }
 
     pub fn to_rgba(&self) -> Result<Vec<u8>> {
@@ -60,12 +84,5 @@ impl Image {
             skia_safe::Image::from_encoded(Data::new_with_owner(bytes))
                 .ok_or(ImageError::Decode)?,
         )
-    }
-
-    fn png_data(&self) -> Result<Data> {
-        Ok(self
-            .0
-            .encode(None, EncodedImageFormat::PNG, None)
-            .ok_or(ImageError::PngEncode)?)
     }
 }
