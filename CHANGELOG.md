@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.0.1]
+
+### Performance Improvements
+
+- [`a712ae1`](https://github.com/nimuo/nimuo/commit/a712ae1f537669bb9be0927d402ac14eb6f3ba0e) Use fast lossless PNG compression by default in `Image::to_png` and `Image::save_png`. Files may be larger. Keep the existing encoder for images with non-sRGB color profiles.
+
 ## [1.0.0]
 
 ### New Features
